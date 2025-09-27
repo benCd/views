@@ -20,7 +20,11 @@ public:
   using value_type = std::decay_t<std::remove_pointer_t<std::remove_cv_t<return_type>>>;
   static_assert(std::is_pointer_v<return_type> || std::is_reference_v<return_type>, "Invalid getter");
 
-  view(Klass& from) : m_value([&from]() {
+  view() = delete;
+  view(view&) = default;
+  view(view&&) = default;
+  
+  view(const Klass& from) : m_value([&from]() {
     if constexpr (std::is_pointer_v<return_type>) {
       return std::invoke(Getter, from);
     } else {
@@ -39,7 +43,7 @@ protected:
     return *m_value;
   }
 private:
-  const value_type* m_value;
+  const value_type* m_value{nullptr};
 };
 
 template <class Klass, class... View>
